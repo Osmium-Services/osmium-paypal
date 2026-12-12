@@ -14,7 +14,11 @@ class PayPalRefund
 {
     private const COUNTED_STATUSES = ['COMPLETED', 'PENDING'];
 
-    /** Total of the refunds on a PayPal order (GET /v2/checkout/orders/{id}). */
+    /**
+     * Total of the refunds on a PayPal order (GET /v2/checkout/orders/{id}).
+     *
+     * @param array<string, mixed> $paypalOrder
+     */
     public static function refundedTotal(array $paypalOrder): float
     {
         $total = 0.0;

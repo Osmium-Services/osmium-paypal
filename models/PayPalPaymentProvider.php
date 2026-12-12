@@ -16,6 +16,9 @@ class PayPalPaymentProvider
 
     /**
      * payment.providers - advertise PayPal and whether it can take money now.
+     *
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
      */
     public static function provider(array $payload): array
     {
@@ -39,6 +42,7 @@ class PayPalPaymentProvider
     /**
      * payment.create - create a PayPal order for an order already written.
      *
+     * @param array<string, mixed> $payload
      * @return array{ref: string, test_mode: bool}|null
      * @throws \Osmium\Modules\Checkout\Services\ShopPaymentException
      */
@@ -61,6 +65,7 @@ class PayPalPaymentProvider
     /**
      * payment.confirm - capture the approved PayPal order and report the outcome.
      *
+     * @param array<string, mixed> $payload
      * @return array{status: string, amount: float, currency: string, capture_ref: string, payer_email: ?string, payment_method: ?string}|null
      * @throws \Osmium\Modules\Checkout\Services\ShopPaymentException
      */
@@ -93,6 +98,8 @@ class PayPalPaymentProvider
      * The PayPal-account shape was seen in a real sandbox capture. The card shape
      * (brand, last_digits) is from PayPal's Orders v2 reference and has not been
      * seen in a capture here, so a card with those fields missing is still "Card".
+     *
+     * @param array<string, mixed> $source
      */
     public static function methodLabel(array $source): ?string
     {

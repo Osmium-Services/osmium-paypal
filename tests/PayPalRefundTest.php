@@ -14,6 +14,10 @@ require_once __DIR__ . '/../models/PayPalRefund.php';
  */
 final class PayPalRefundTest extends TestCase
 {
+    /**
+     * @param list<array<string, mixed>> $refunds
+     * @return array<string, mixed>
+     */
     private function order(array $refunds): array
     {
         return ['purchase_units' => [['payments' => ['refunds' => $refunds]]]];

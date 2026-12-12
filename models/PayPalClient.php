@@ -65,9 +65,9 @@ class PayPalClient
     /**
      * Create a PayPal order.
      *
-     * @param array $order Stored order row (order_ref, addresses, name)
-     * @param array $totals Server-computed totals
-     * @param array $lines Basket lines, already priced
+     * @param array<string, mixed> $order Stored order row (order_ref, addresses, name)
+     * @param array<string, mixed> $totals Server-computed totals
+     * @param list<array<string, mixed>> $lines Basket lines, already priced
      * @param StoreFinance $finance The store's country: every order ships there (UK-only for now)
      * @return string PayPal's order id
      * @throws ShopPaymentException
@@ -105,7 +105,7 @@ class PayPalClient
      * Capture a previously created order.
      *
      * @param string $paypalOrderId PayPal's order id
-     * @return array The capture response
+     * @return array<string, mixed> The capture response
      * @throws ShopPaymentException
      */
     public function captureOrder(string $paypalOrderId): array
@@ -123,6 +123,8 @@ class PayPalClient
      *
      * Used by the webhook path, where we are told about a payment rather than
      * making one, and must not trust the notification's own figures.
+     *
+     * @return array<string, mixed>
      */
     public function getOrder(string $paypalOrderId): array
     {
@@ -139,7 +141,7 @@ class PayPalClient
      * An unverified webhook is an unauthenticated write to order state, so this
      * failing must mean the event is discarded, never "assume it is genuine".
      *
-     * @param array $headers Request headers, as name => value
+     * @param array<string, string> $headers Request headers, as name => value
      * @param string $rawBody The exact bytes received
      */
     public function verifyWebhookSignature(array $headers, string $rawBody): bool
@@ -199,6 +201,11 @@ class PayPalClient
      *
      * ShopTotalsService takes VAT per unit rather than on the rounded line
      * total precisely so the second rule holds for any quantity.
+     *
+     * @param list<array<string, mixed>> $lines
+     * @param array<string, mixed> $order
+     * @param array<string, mixed> $totals
+     * @return array<string, mixed>
      */
     private function buildPurchaseUnit(array $order, array $totals, array $lines, StoreFinance $finance): array
     {
@@ -266,6 +273,8 @@ class PayPalClient
      * ShopTotalsService built that tax as (unit tax x quantity) in the first
      * place. PayPal checks this multiplies back up to tax_total, so any
      * rounding introduced here would fail the order.
+     *
+     * @param array<string, mixed> $line
      */
     private function unitTax(array $line): float
     {
@@ -277,6 +286,9 @@ class PayPalClient
         return \round(num: ((float)$line['line_tax_amount']) / $quantity, precision: 2);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function money(float $amount, string $currency): array
     {
         return [
@@ -377,8 +389,8 @@ class PayPalClient
      * @param string $method HTTP method
      * @param string $path Path below the API base
      * @param mixed $body Body to JSON encode, or null for none
-     * @param array $headers Extra headers
-     * @return array Decoded response
+     * @param list<string> $headers Extra headers
+     * @return array<string, mixed> Decoded response
      * @throws ShopPaymentException
      */
     private function request(string $method, string $path, mixed $body = null, array $headers = []): array
