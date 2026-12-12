@@ -327,12 +327,13 @@ class PayPalClient
     {
         $cacheKey = $this->isSandbox() ? 'token-sandbox' : 'token-live';
 
-        $cached = $this->tokenCache->get(key: $cacheKey, fallback: fn() => $this->requestAccessToken());
+        $tokenCache = $this->cache();
+        $cached = $tokenCache->get(key: $cacheKey, fallback: fn() => $this->requestAccessToken());
 
         $tokenUnusable = empty($cached['token']) || $cached['expires_at'] <= \time();
         if ($tokenUnusable) {
             $fresh = $this->requestAccessToken();
-            $this->tokenCache->set(key: $cacheKey, value: $fresh);
+            $tokenCache->set(key: $cacheKey, value: $fresh);
             return $fresh['token'];
         }
 
@@ -438,5 +439,16 @@ class PayPalClient
         }
 
         return $response;
+    }
+
+    private function cache(): Cache
+    {
+        $tokenCache = $this->tokenCache;
+        $isMissing = $tokenCache === null;
+        if ($isMissing) {
+            throw new \LogicException('Token cache is not available.');
+        }
+
+        return $tokenCache;
     }
 }
